@@ -129,7 +129,7 @@ export const currentteam = [
   {
     name: "Prajwal",
     role: "Event Organising head",
-    image: "Prajwal(2026).png",
+    image: "AdepuPrajwal.jpeg",
     linkedin: "https://www.linkedin.com/in/adepuprajwal/",
     bio: "As the Event Organizing Head of our club, I take pride in planning, coordinating, and delivering events that bring our community together and amplify our impact. From ideation to execution, I ensure that every workshop, competition, and session runs smoothly and meaningfully. My role involves collaborating closely with various teams, managing logistics, and anticipating challenges to make each event a success. I focus on creating experiences that are not just well-organized but also engaging and enriching for every participant. With a passion for detail and a drive to execute with excellence, I strive to make every event a reflection of our club’s energy, vision, and professionalism.",
   },
