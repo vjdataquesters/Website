@@ -1,6 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { validateAnswers } from '../src/data/recruitment.js';
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
 
 export function membershipHandler({ filename, adminEmail, passwordHash, secure = false }) {
@@ -10,6 +11,10 @@ export function membershipHandler({ filename, adminEmail, passwordHash, secure =
     CREATE TABLE IF NOT EXISTS members (id INTEGER PRIMARY KEY, name TEXT NOT NULL, roll TEXT NOT NULL UNIQUE, branch TEXT NOT NULL, section TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL, joining_year INTEGER NOT NULL, created_at TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, expires INTEGER NOT NULL);`);
   const attempts = new Map();
+  const columns = db.prepare('PRAGMA table_info(members)').all().map(c => c.name);
+  for (const column of ['domain', 'domainReason', 'dqReason', 'suggestions']) {
+    if (!columns.includes(column)) db.exec(`ALTER TABLE members ADD COLUMN ${column} TEXT NOT NULL DEFAULT ''`);
+  }
   const hash = value => createHash('sha256').update(value).digest('hex');
   const limited = (key, max) => {
     const now = Date.now();
@@ -29,13 +34,15 @@ export function membershipHandler({ filename, adminEmail, passwordHash, secure =
       let body = {};
       if (req.method === 'POST') {
         let raw = '';
-        for await (const chunk of req) { raw += chunk; if (Buffer.byteLength(raw) > 8192) return send(413, { error: 'Request too large' }); }
+        for await (const chunk of req) { raw += chunk; if (Buffer.byteLength(raw) > 65536) return send(413, { error: 'Request too large' }); }
         try { body = JSON.parse(raw); } catch { return send(400, { error: 'Invalid request' }); }
       }
       const ip = req.socket.remoteAddress;
       if (route.endsWith('/register') && req.method === 'POST') {
         if (limited(`join:${ip}`, 30)) return send(429, { error: 'Please wait before trying again.' });
-        const fields = ['name', 'roll', 'branch', 'section', 'email', 'phone'];
+        const answerError = validateAnswers(body);
+        if (answerError) return send(400, { error: answerError });
+        const fields = ['name', 'roll', 'branch', 'section', 'email', 'phone', 'domain', 'domainReason', 'dqReason', 'suggestions'];
         if (fields.some(key => typeof body[key] !== 'string')) return send(400, { error: 'Complete all fields.' });
         const member = Object.fromEntries(fields.map(key => [key, body[key].trim()]));
         member.roll = member.roll.toUpperCase(); member.email = member.email.toLowerCase();
@@ -43,7 +50,7 @@ export function membershipHandler({ filename, adminEmail, passwordHash, secure =
         if (member.name.length < 2 || member.name.length > 100 || !/^[A-Z0-9-]{5,24}$/.test(member.roll) || !['DS', 'CyS', 'AI&DS'].includes(member.branch) || !/^[A-Z0-9-]{1,10}$/.test(member.section) || member.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(member.email) || !/^\+?[0-9]{10,15}$/.test(member.phone)) return send(400, { error: 'Check your name, roll number, email and phone number.' });
         const now = new Date();
         const year = Number(new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Kolkata' }).format(now));
-        try { db.prepare('INSERT INTO members (name,roll,branch,section,email,phone,joining_year,created_at) VALUES (?,?,?,?,?,?,?,?)').run(...fields.map(key => member[key]), year, now.toISOString()); }
+        try { db.prepare('INSERT INTO members (name,roll,branch,section,email,phone,domain,domainReason,dqReason,suggestions,joining_year,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').run(...fields.map(key => member[key]), year, now.toISOString()); }
         catch (error) { if (error.message.includes('UNIQUE')) return send(409, { error: 'This roll number is already registered.' }); throw error; }
         return send(201, { success: true, joiningYear: year });
       }
