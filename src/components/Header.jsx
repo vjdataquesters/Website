@@ -187,6 +187,9 @@ const Header = () => {
               </p>
             </Link>
           </li>
+          <li className="mx-3 py-5 px-2 md:py-0 md:px-0">
+            <Link to="/admin" onClick={() => setMenu(false)} className="text-white text-sm block">Admin Login<span className="block text-xs text-teal-200">Admins only</span></Link>
+          </li>
         </ul>
 
         <div
