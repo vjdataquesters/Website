@@ -19,7 +19,10 @@ import SSDSubmissions from "./SSDSubmissions";
 import farewell2K26Routes from "./farewell-2k26/routes";
 import HitVolControlCenter from "./hit_vol_2k26/ControlCenter";
 import Archive from "./Archive";
+import Recruitment, { AdminMembers } from "./Recruitment";
 const router = [
+  { path: "/join", component: Recruitment },
+  { path: "/admin", component: AdminMembers },
   { path: "/", component: Home },
   { path: "/about", component: About },
   { path: "/testimonials", component: Testimonials },

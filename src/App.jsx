@@ -29,6 +29,8 @@ import {
 } from "./config/animationConfig";
 
 const loadingAnimationBlacklist = [
+  "/join",
+  "/admin",
   "/hit",
   "/hit-gen-qr-ultrasecretendpoint",
   "/register",
@@ -37,6 +39,7 @@ const loadingAnimationBlacklist = [
   "/hit-vol-2k26/control",
 ];
 const headerBlacklist = [
+  "/join",
   "/hit",
   "/register",
   "/register/ssd",
