@@ -29,7 +29,6 @@ import {
 
 const loadingAnimationBlacklist = [
   "/join",
-  "/admin",
   "/hit",
   "/hit-gen-qr-ultrasecretendpoint",
   "/register",
