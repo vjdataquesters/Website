@@ -1,7 +1,6 @@
-import { defineConfig, loadEnv } from 'vite'
-import { membershipHandler } from './server/membership.js'
+import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import path from 'path'
+import { fileURLToPath } from 'node:url'
 import https from 'https'
 
 function googleDriveVideoProxy() {
@@ -90,16 +89,10 @@ function googleDriveVideoProxy() {
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), googleDriveVideoProxy(), {
-    name: 'dq-membership',
-    configureServer(server) {
-      const env = loadEnv(server.config.mode, process.cwd(), 'DQ_');
-      server.middlewares.use(membershipHandler({ filename: path.resolve('.data/members.sqlite'), adminEmail: env.DQ_ADMIN_EMAIL, passwordHash: env.DQ_ADMIN_PASSWORD_HASH }));
-    },
-  }],
+  plugins: [react(), googleDriveVideoProxy()],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
   },
 })
