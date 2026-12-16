@@ -49,7 +49,12 @@ export default function Recruitment() {
               {field('name', 'Full name', { autoComplete: 'name', minLength: 2, maxLength: 100 })}
               {field('roll', 'Roll number', { autoCapitalize: 'characters', pattern: '[A-Za-z0-9\\-]{5,24}', maxLength: 24 })}
               <label>Branch<select required value={values.branch} onChange={e => setValues({ ...values, branch: e.target.value })}><option value="">Choose your branch</option>{['DS', 'CyS', 'AI&DS'].map(b => <option key={b}>{b}</option>)}</select></label>
-              {field('section', 'Section', { maxLength: 10, pattern: '[A-Za-z0-9\\-]{1,10}', placeholder: 'A' })}
+              <label>Section
+                <select required name="section" value={values.section} onChange={e => setValues({ ...values, section: e.target.value })}>
+                  <option value="">Choose your section</option>
+                  {['A', 'B', 'C'].map(section => <option key={section}>{section}</option>)}
+                </select>
+              </label>
             </div> : step === 1 ? <div className="dq-fields">
               {field('email', 'Email address', { type: 'email', autoComplete: 'email', maxLength: 254 })}
               {field('phone', 'Phone number', { type: 'tel', autoComplete: 'tel', pattern: '\\+?[0-9 \\(\\)\\-]{10,20}', maxLength: 20 })}
