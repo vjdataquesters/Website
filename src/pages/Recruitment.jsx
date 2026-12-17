@@ -1,21 +1,33 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, CheckCircle2, Instagram, Pause, Play } from 'lucide-react';
 import { api } from '../utils/api';
 import './Recruitment.css';
 import { domains, wordCount, validateAnswers } from '../data/recruitment';
 import { motion, useReducedMotion } from 'framer-motion';
+import { gsap } from 'gsap';
 import RecruitmentScene from '../components/RecruitmentScene';
 
 export default function Recruitment() {
   const [step, setStep] = useState(0);
-  const [values, setValues] = useState({ name: '', roll: '', branch: '', section: '', email: '', phone: '', domain: '', domainReason: '', dqReason: '', suggestions: '' });
+  const [values, setValues] = useState({ name: '', roll: '', branch: '', section: '', email: '', phone: '', domain: '', domainReason: '', dqReason: '', expectations: '' });
   const reduced = useReducedMotion();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const navigate = useNavigate();
+  const [paused, setPaused] = useState(false);
+  const still = reduced || paused;
   const heading = useRef(null);
-  useEffect(() => { heading.current?.focus(); if (step === 4) { const timer = setTimeout(() => navigate('/'), 3500); return () => clearTimeout(timer); } }, [step, navigate]);
+  useEffect(() => {
+    heading.current?.focus();
+    if (step !== 4 || still) return;
+    const panel = heading.current.parentElement;
+    const animation = gsap.context(() => {
+      gsap.from('.dq-badge', { scale: 0.3, rotate: -25, duration: 0.65, ease: 'back.out(2)' });
+      gsap.from('.dq-badge i', { x: 0, y: 0, scale: 0, duration: 0.7, ease: 'power3.out' });
+      gsap.from('.dq-success > :not(.dq-badge)', { y: 12, opacity: 0, stagger: 0.09, duration: 0.4 });
+    }, panel);
+    return () => animation.revert();
+  }, [step, still]);
   const field = (key, title, props = {}) => <label key={key}>{title}<input required name={key} value={values[key]} onChange={e => setValues({ ...values, [key]: e.target.value })} {...props} /></label>;
   async function submit(e) {
     e.preventDefault(); setError('');
@@ -35,16 +47,36 @@ export default function Recruitment() {
     }
   }
   const answer = (key, title, minimum = 0) => <label className="dq-answer">{title}<textarea required={minimum > 0} maxLength={5000} rows={6} value={values[key]} onChange={e => setValues({ ...values, [key]: e.target.value })} aria-describedby={`${key}-count`} /><span id={`${key}-count`} className={wordCount(values[key]) >= minimum ? 'dq-count-ready' : ''}>{wordCount(values[key])} words{minimum > 0 && ` / ${minimum} minimum`}{minimum > 0 && wordCount(values[key]) >= minimum ? ' - Looking good!' : ''}</span>{minimum > 0 && <progress max={minimum} value={Math.min(minimum, wordCount(values[key]))} aria-label={`${title} word progress`} />}</label>;
-  return <main className="dq-join">
-    <RecruitmentScene />
-    <header className="dq-join-header"><Link to="/" aria-label="DQ home"><img src="/logo.png" alt="VJ Data Questers" /></Link><span>NEW MEMBER RECRUITMENT</span><Link to="/">Back to home</Link></header>
+  return <main className="dq-join" data-still={!!still}>
+    <RecruitmentScene paused={still} />
+    <header className="dq-join-header"><Link to="/" aria-label="DQ home"><img src="/logo.png" alt="VJ Data Questers" /></Link>{!reduced && <button type="button" className="dq-motion" onClick={() => setPaused(!paused)}>
+        {paused ? <Play size={14} /> : <Pause size={14} />}{paused ? 'Play' : 'Pause'} motion
+      </button>}<Link to="/">Back to home</Link></header>
     <div className="dq-join-body">
-      <div className="dq-join-title"><p>YOUR NEXT CHAPTER</p><h1>Find your people.<br />Join Data Questers.</h1><p>Curiosity belongs here.</p></div>
+      <div className="dq-join-title">
+        <p>VJ DATA QUESTERS</p>
+        <h1>{step === 4 ? <>Welcome to<br /><em>the club!</em></> : <>Find your people.<br /><em>Join Data Questers.</em></>}</h1>
+        <div className="dq-photos" aria-hidden="true">
+          <figure><img src="/home-6.jpg" alt="" /><figcaption>DQ TEAM</figcaption></figure>
+          <figure><img src="/events/HIT-5.0-2K26/hit-3.jpeg" alt="" /><figcaption>HIT 5.0</figcaption></figure>
+        </div>
+      </div>
       <section className="dq-form-panel">
-        {step === 4 ? <div className="dq-success" role="status"><CheckCircle2 size={64} /><h2>You&apos;re part of DQ!</h2><p>Your membership is confirmed. Taking you home...</p><Link to="/">Let&apos;s go <ArrowRight size={18} /></Link></div> : <>
+        {step === 4 ? <div className="dq-success" role="status">
+          <div className="dq-badge" aria-hidden="true">
+            <CheckCircle2 size={58} />
+            {Array.from({ length: 14 }, (_, i) => <i key={i} style={{ transform: `rotate(${i * 360 / 14}deg) translateY(-58px)` }} />)}
+          </div>
+          <h2 ref={heading} tabIndex={-1}>You’re part of Data Questers now!</h2>
+          <p>Follow us on Instagram for upcoming events, workshops and your first chance to meet the team.</p>
+          <a href="https://www.instagram.com/vjdataquesters.club/" target="_blank" rel="noopener noreferrer">
+            <Instagram size={20} /> @vjdataquesters.club
+          </a>
+          <Link className="dq-secondary" to="/">Go to home <ArrowRight size={16} /></Link>
+        </div> : <>
           <div className="dq-progress" aria-label={`Step ${step + 1} of 4`}>{['Your campus', 'Connect', 'Your domain', 'Your voice'].map((label, i) => <span key={label} className={i <= step ? 'active' : ''}>{i + 1} / {label}</span>)}</div>
           <h2 ref={heading} tabIndex={-1}>{['First, a little about you.', `Nice to meet you, ${values.name.split(' ')[0]}!`, 'Where would you love to contribute?', 'Bring your voice to DQ.'][step]}</h2>
-          <motion.form key={step} initial={reduced ? false : { opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }} onSubmit={submit}>
+          <motion.form key={step} initial={still ? false : { opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }} onSubmit={submit}>
             {step === 0 ? <div className="dq-fields">
               {field('name', 'Full name', { autoComplete: 'name', minLength: 2, maxLength: 100 })}
               {field('roll', 'Roll number', { autoCapitalize: 'characters', pattern: '[A-Za-z0-9\\-]{5,24}', maxLength: 24 })}
@@ -63,7 +95,7 @@ export default function Recruitment() {
               {answer('domainReason', 'Why are you interested in this domain?', 50)}
             </div> : <div className="dq-fields">
               {answer('dqReason', 'Why are you interested in DQ?', 30)}
-              {answer('suggestions', 'Any suggestions for us? (Optional)')}
+              {answer('expectations', 'What are your expectations from DQ? (Optional)')}
               <p className="dq-privacy">DQ admins will use these details and answers to manage your membership and contact you about club activities. They are not publicly listed.</p>
               <label className="dq-consent"><input type="checkbox" name="consent" required /> I agree to share these details with DQ for my membership.</label>
             </div>}
@@ -72,7 +104,7 @@ export default function Recruitment() {
           </motion.form>
         </>}
       </section>
-      <p className="dq-join-note">A community for ideas, experiments, and the people behind them.</p>
+
     </div>
   </main>;
 }
