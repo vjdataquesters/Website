@@ -87,11 +87,3 @@
 }
 @media(prefers-reduced-motion:reduce) {.dq-photos figure {animation:none}}
 .dq-form-panel h2[tabindex="-1"]:focus {outline:none}
-
-.dq-closed-label {font:600 12px monospace;letter-spacing:.15em;color:#127567;margin-bottom:16px}
-.dq-closed > p:not(.dq-closed-label) {color:#45626e;line-height:1.7}
-.dq-admin-contacts {display:grid;gap:12px;margin:28px 0}
-.dq-admin-contacts a {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:18px;background:#eaf7f3;border:1px solid #c7e5dc;border-radius:12px;font-weight:600}
-.dq-admin-contacts small {display:block;font-weight:400;color:#45626e}
-.dq-closed-instagram {display:flex;align-items:center;gap:8px;font-size:14px;flex-wrap:wrap;color:#127567}
-.dq-closed a:focus-visible {outline:2px solid #127567;outline-offset:4px}
